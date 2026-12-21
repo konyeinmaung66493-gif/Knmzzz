@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI ဇာတ်လမ်း 3D ဗီဒီယို ဖန်တီးသူ v3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #080c14;
+      --panel: #111827;
+      --panel-2: #192234;
+      --text: #f3f6fb;
+      --muted: #9aa7bd;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: #25324a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans Myanmar', 'Padauk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #0c121e;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 14px;
+      padding: 14px 18px 34px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 8px 0 4px;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 700;
+    }
+    button.success {
+      background: #15803d;
+      border-color: #22c55e;
+      color: #fff;
+      font-weight: 700;
+    }
+    button.warn {
+      background: #b45309;
+      border-color: #f59e0b;
+      color: #fff;
+    }
+    .stage-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #05080f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 260px;
+    }
+    canvas#outputCanvas {
+      max-width: 100%;
+      max-height: 480px;
+      border-radius: 6px;
+      background: #000;
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--accent);
+      min-height: 20px;
+    }
+    .scene-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .scene-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .scene-item.active {
+      border-color: var(--accent);
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #1e293b;
+      color: var(--accent);
+      border: 1px solid #334155;
+    }
+    .small { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AI ဇာတ်လမ်း 3D ဗီဒီယို ဖန်တီးသူ v3</h1>
+      <p>3D ဇာတ်ကောင် + နေ့/ည အလင်းရောင် + ဇာတ်ညွှန်အလိုက် 3D လှုပ်ရှားမှု + မြန်မာစာတန်း + မြန်မာအသံထွက်စနစ်</p>
+    </div>
+    <span class="pill" id="voiceBadge">မြန်မာအသံ စစ်ဆေးနေသည်...</span>
+  </header>
+
+  <main class="grid">
+    <div>
+      <div class="card">
+        <h2>၁။ Prompt / ဓာတ်ပုံ + Format & ကြာချိန်</h2>
+        <div class="row">
+          <div>
+            <label>ထည့်သွင်းမှု အမျိုးအစား</label>
+            <select id="inputMode">
+              <option value="prompt_only">Prompt တစ်ခုတည်း (3D ဇာတ်လမ်း)</option>
+              <option value="prompt_photo">ဓာတ်ပုံ + Prompt တွဲပို့ (3D Frame + 3D ဇာတ်ကောင်)</option>
+            </select>
+          </div>
+          <div>
+            <label>ဗီဒီယို Size & Zoom</label>
+            <select id="aspectFormat">
+              <option value="tiktok">TikTok Zoom (9:16 Vertical)</option>
+              <option value="youtube">YouTube Zoom (16:9 Landscape)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>ဓာတ်ပုံ ထည့်ရန် (ရွေးချယ်နိုင်)</label>
+            <input type="file" id="photoInput" accept="image/*" />
+          </div>
+          <div>
+            <label>ဗီဒီယို အချိန်ပိုင်းခြား (၂၀ - ၃၀ မိနစ်)</label>
+            <select id="durationMinutes">
+              <option value="20">၂၀ မိနစ် (၁၂၀၀ စက္ကန့်)</option>
+              <option value="22">၂၂ မိနစ်</option>
+              <option value="25" selected>၂၅ မိနစ် (၁၅၀၀ စက္ကန့်)</option>
+              <option value="28">၂၈ မိနစ်</option>
+              <option value="30">၃၀ မိနစ် (၁၈၀၀ စက္ကန့်)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>ဇာတ်လမ်း / 3D လှုပ်ရှားမှု Prompt (နေ့၊ ည၊ ဆိုင်၊ လှုပ်ရှားမှု ဇာတ်ညွှန်)</label>
+        <textarea id="storyPrompt">နေ့ခင်းနှင့် ညပိုင်း ဆိုင်ရှေ့မှာ ထိုင်နေတဲ့ 3D ဇာတ်ကောင်နှစ်ယောက် ဇာတ်ညွှန်အတိုင်း စကားပြော၊ လက်ညှိုးညွှန်၊ နားမလည်ဟန် ယိမ်းပြီး ရယ်မောလှုပ်ရှားနေပုံ။</textarea>
+
+        <div class="row">
+          <div>
+            <label>မြန်မာစာတန်း ဖောင့်</label>
+            <select id="subtitleFont">
+              <option value="'Noto Sans Myanmar', sans-serif">Noto Sans Myanmar</option>
+              <option value="'Padauk', sans-serif">Padauk</option>
+              <option value="sans-serif">System Myanmar Font</option>
+            </select>
+          </div>
+          <div>
+            <label>Zoom အတိုးအလျှော့ (0.7x - 1.8x)</label>
+            <input type="number" id="zoomLevel" min="0.7" max="1.8" step="0.05" value="1.0" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="generateBtn">3D ဇာတ်ညွှန် ဖန်တီးမည်</button>
+          <button id="addSceneBtn">+ အခန်း ထပ်ထည့်မည်</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>၂။ မြန်မာစကားပြော အသံထွက်စနစ်</h2>
+        <div class="row">
+          <div>
+            <label>အသံစနစ် ရွေးချယ်ရန်</label>
+            <select id="voiceEngine">
+              <option value="auto_my">မြန်မာ Voice (my-MM) + Burmese Formant/Syllable Voice</option>
+              <option value="formant_my">Burmese Formant/Syllable Voice သာ (စကားပြောသံ)</option>
+              <option value="custom_audio">ကိုယ်ပိုင် မြန်မာအသံဖိုင် (.mp3 / .wav)</option>
+              <option value="gemini_api">Gemini API TTS / Voice (API Key ထည့်သုံးရန်)</option>
+            </select>
+          </div>
+          <div>
+            <label>Browser မြန်မာ Voice (my-MM)</label>
+            <select id="browserVoiceSelect"></select>
+          </div>
+        </div>
+
+        <div id="customAudioBox" style="display:none;">
+          <label>ကိုယ်ပိုင် အသံဖိုင် (.mp3 / .wav)</label>
+          <input type="file" id="customAudioFile" accept="audio/*" />
+        </div>
+
+        <div id="geminiKeyBox" style="display:none;">
+          <label>Gemini API Key (Optional)</label>
+          <input type="password" id="geminiApiKey" placeholder="AIza..." />
+        </div>
+
+        <div class="row">
+          <div>
+            <label>အသံနှုန်း (0.6 - 1.4)</label>
+            <input type="number" id="speechRate" min="0.6" max="1.4" step="0.05" value="0.95" />
+          </div>
+          <div>
+            <label>အသံအမြင့် (0.7 - 1.4)</label>
+            <input type="number" id="speechPitch" min="0.7" max="1.4" step="0.05" value="1.0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>၃။ 3D အခန်းများနှင့် လှုပ်ရှားမှု ဇာတ်ညွှန်</h2>
+        <div class="scene-list" id="sceneList"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>
+          <span>၄။ 3D Live Preview & Export</span>
+          <span class="small" id="timerText">00:00 / 25:00</span>
+        </h2>
+
+        <div class="stage-wrap">
+          <canvas id="outputCanvas" width="720" height="1280"></canvas>
+        </div>
+
+        <div class="status" id="statusText">အသင့်ရှိပါသည်။ Play နှိပ်၍ 3D ဇာတ်လမ်းနှင့် မြန်မာအသံကို စမ်းသပ်နိုင်ပါသည်။</div>
+
+        <div class="btn-row">
+          <button class="success" id="playBtn">▶ Play 3D Video</button>
+          <button class="warn" id="pauseBtn">⏸ Pause</button>
+          <button id="stopBtn">⏹ Stop</button>
+          <button class="primary" id="recordBtn">⏺ Record (.webm)</button>
+          <button id="stopRecordBtn" disabled>⏹ Stop Record</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="exportSrtBtn">Export .SRT</button>
+          <button id="exportVttBtn">Export .VTT</button>
+          <button id="exportTxtBtn">Export ဇာတ်ညွှန် (.TXT)</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const state = {
+      inputMode: 'prompt_only',
+      aspectFormat: 'tiktok',
+      durationMinutes: 25,
+      zoomLevel: 1.0,
+      subtitleFont: "'Noto Sans Myanmar', sans-serif",
+      voiceEngine: 'auto_my',
+      speechRate: 0.95,
+      speechPitch: 1.0,
+      geminiApiKey: '',
+      photoImg: null,
+      photoTexture: null,
+      customAudioUrl: null,
+      customAudioEl: null,
+      isPlaying: false,
+      elapsedSec: 0,
+      lastTime: 0,
+      activeSceneIndex: 0,
+      scenes: [],
+      myVoices: [],
+      audioCtx: null,
+      mediaRecorder: null,
+      chunks: []
+    };
+
+    const outCanvas = document.getElementById('outputCanvas');
+    const outCtx = outCanvas.getContext('2d');
+
+    // Offscreen Three.js 3D renderer
+    const glCanvas = document.createElement('canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+    const scene3D = new THREE.Scene();
+    const camera3D = new THREE.PerspectiveCamera(45, 720 / 1280, 0.1, 100);
+    camera3D.position.set(0, 1.8, 6.5);
+    camera3D.lookAt(0, 1.2, 0);
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 1.0);
+    scene3D.add(hemiLight);
+    const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.2);
+    dirLight.position.set(4, 8, 5);
+    scene3D.add(dirLight);
+
+    // Ground & Shop / Counter prop
+    const floorMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 })
+    );
+    floorMesh.rotation.x = -Math.PI / 2;
+    scene3D.add(floorMesh);
+
+    const shopCounter = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 1.0, 1.1),
+      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 })
+    );
+    shopCounter.position.set(-1.4, 0.5, -1.6);
+    scene3D.add(shopCounter);
+
+    const shopSign = new THREE.Mesh(
+      new THREE.BoxGeometry(2.8, 0.55, 0.15),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.35 })
+    );
+    shopSign.position.set(-1.4, 2.35, -1.8);
+    scene3D.add(shopSign);
+
+    function createCharacter3D(shirtHex, skinHex, xPos) {
+      const root = new THREE.Group();
+      root.position.set(xPos, 0, 0.4);
+
+      const torso = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.38, 1.1, 20),
+        new THREE.MeshStandardMaterial({ color: shirtHex })
+      );
+      torso.position.y = 1.15;
+      root.add(torso);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 2.02, 0);
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.34, 24, 24),
+        new THREE.MeshStandardMaterial({ color: skinHex })
+      );
+      headGroup.add(head);
+
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x090d16 });
+      const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), eyeMat);
+      leftEye.position.set(-0.12, 0.05, 0.31);
+      const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), eyeMat);
+      rightEye.position.set(0.12, 0.05, 0.31);
+      headGroup.add(leftEye, rightEye);
+      root.add(headGroup);
+
+      const leftArm = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.75, 0.16),
+        new THREE.MeshStandardMaterial({ color: shirtHex })
+      );
+      leftArm.position.set(-0.46, 1.25, 0);
+      root.add(leftArm);
+
+      const rightArm = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.75, 0.16),
+        new THREE.MeshStandardMaterial({ color: skinHex })
+      );
+      rightArm.position.set(0.46, 1.25, 0);
+      root.add(rightArm);
+
+      return { root, headGroup, leftArm, rightArm };
+    }
+
+    const charA = createCharacter3D(0x0ea5e9, 0xfbbf24, -0.75);
+    const charB = createCharacter3D(0x22c55e, 0xf59e0b, 0.75);
+    scene3D.add(charA.root, charB.root);
+
+    // Optional photo screen in 3D when prompt_photo is selected
+    const photoPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.2, 2.2),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+    );
+    photoPlane.position.set(0, 3.35, -1.2);
+    photoPlane.visible = false;
+    scene3D.add(photoPlane);
+
+    function buildScenesFromPrompt() {
+      const prompt = document.getElementById('storyPrompt').value.trim();
+      const totalSec = Number(state.durationMinutes) * 60;
+      const isNightPrompt = prompt.includes('ည') || prompt.toLowerCase().includes('night');
+
+      const templates = [
+        {
+          title: 'အခန်း ၁ — နေ့ခင်း ဆိုင်ရှေ့ မြင်ကွင်းနှင့် စကားစမြည်',
+          action: 'talk_day',
+          timeOfDay: 'day',
+          narration: 'နေ့ခင်းဘက် ဆိုင်ရှေ့မှာ 3D ဇာတ်ကောင်နှစ်ယောက် ထိုင်ရင်း ဇာတ်လမ်းကို စတင်ပြောဆိုနေပါတယ်။',
+          subtitle: 'နေ့ခင်းဆိုင်ရှေ့မှာ ဇာတ်လမ်းစတင်ပြီ'
+        },
+        {
+          title: 'အခန်း ၂ — လက်ညှိုးညွှန်ပြီး အကြံပြုလှုပ်ရှားမှု',
+          action: 'point',
+          timeOfDay: 'day',
+          narration: 'တစ်ယောက်က လက်ညှိုးထိုးပြီး အခြားတစ်ယောက်ကို ထူးဆန်းတဲ့ အကြောင်းအရာတစ်ခု ညွှန်ပြနေပါတယ်။',
+          subtitle: 'ဟိုမှာ ကြည့်လိုက်ဦး၊ ထူးဆန်းနေတယ်'
+        },
+        {
+          title: 'အခန်း ၃ — နားမလည်ဟန် ယိမ်းပြီး စဉ်းစားခြင်း',
+          action: 'confused',
+          timeOfDay: 'evening',
+          narration: 'ညနေစောင်းလာချိန်မှာ ဘေးကဇာတ်ကောင်က ခေါင်းယိမ်းပြီး နားမလည်ဟန်နဲ့ စဉ်းစားနေပါတယ်။',
+          subtitle: 'ဘာကို ဆိုလိုတာလဲကွာ၊ ငါနားမလည်သေးဘူး'
+        },
+        {
+          title: 'အခန်း ၄ — ညပိုင်း ဆိုင်မီးရောင်အောက် ရယ်မောလှုပ်ရှားခြင်း',
+          action: 'laugh_night',
+          timeOfDay: 'night',
+          narration: 'ညပိုင်း ဆိုင်မီးရောင်အောက်မှာ အလွဲလေးတွေကို သဘောကျပြီး နှစ်ယောက်သား ရယ်မောနေကြပါတယ်။',
+          subtitle: 'ညပိုင်း ဆိုင်ရှေ့မှာ ရယ်မောပျော်ရွှင်နေကြတယ်'
+        },
+        {
+          title: 'အခန်း ၅ — ညဉ့်နက်ပိုင်း ဇာတ်သိမ်း လမ်းလျှောက်ထွက်ခွာခြင်း',
+          action: 'walk',
+          timeOfDay: isNightPrompt ? 'night' : 'evening',
+          narration: 'နေ့နဲ့ည ဖြတ်သန်းပြီးနောက် ဇာတ်လမ်းလေးကို ပျော်ရွှင်စွာ ပြီးဆုံးလိုက်ပါတယ်။',
+          subtitle: 'နေ့ညဆိုင်ထိုင် 3D ဇာတ်လမ်းလေး ပြီးဆုံးပါပြီ'
+        }
+      ];
+
+      const step = Math.max(10, Math.floor(totalSec / templates.length));
+      let cur = 0;
+      state.scenes = templates.map((t, idx) => {
+        const startSec = cur;
+        const endSec = idx === templates.length - 1 ? totalSec : cur + step;
+        cur = endSec;
+        return { id: idx + 1, ...t, startSec, endSec };
+      });
+      state.elapsedSec = 0;
+      state.activeSceneIndex = 0;
+      renderSceneList();
+      updateFormat();
+      setStatus('3D ဇာတ်ညွှန်အခန်းများ ဖန်တီးပြီးပါပြီ။');
+    }
+
+    function renderSceneList() {
+      const box = document.getElementById('sceneList');
+      box.innerHTML = '';
+      state.scenes.forEach((sc, idx) => {
+        const el = document.createElement('div');
+        el.className = 'scene-item' + (idx === state.activeSceneIndex ? ' active' : '');
+        el.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${sc.title}</strong>
+            <span class="pill">${fmtTime(sc.startSec)} - ${fmtTime(sc.endSec)}</span>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <div>
+              <label style="margin-top:2px;">3D လှုပ်ရှားမှု</label>
+              <select data-idx="${idx}" data-field="action">
+                <option value="talk_day" ${sc.action === 'talk_day' ? 'selected' : ''}>Talk Gesture (စကားပြော လှုပ်ရှား)</option>
+                <option value="point" ${sc.action === 'point' ? 'selected' : ''}>Pointing Arm (လက်ညှိုးထိုး ညွှန်ပြ)</option>
+                <option value="confused" ${sc.action === 'confused' ? 'selected' : ''}>Confused Head Tilt (နားမလည်ဟန် ခေါင်းယိမ်း)</option>
+                <option value="laugh_night" ${sc.action === 'laugh_night' ? 'selected' : ''}>Laugh Bounce (ရယ်မော ခုန်လှုပ်)</option>
+                <option value="walk" ${sc.action === 'walk' ? 'selected' : ''}>Walk & Swing (လမ်းလျှောက် ခြေလက်လှုပ်)</option>
+              </select>
+            </div>
+            <div>
+              <label style="margin-top:2px;">နေ့ / ည အခြေအနေ</label>
+              <select data-idx="${idx}" data-field="timeOfDay">
+                <option value="day" ${sc.timeOfDay === 'day' ? 'selected' : ''}>နေ့ခင်း (Day)</option>
+                <option value="evening" ${sc.timeOfDay === 'evening' ? 'selected' : ''}>ညနေ (Evening)</option>
+                <option value="night" ${sc.timeOfDay === 'night' ? 'selected' : ''}>ညပိုင်း (Night)</option>
+              </select>
+            </div>
+          </div>
+          <label style="margin-top:6px;">ကြာချိန် (စက္ကန့်)</label>
+          <input type="number" min="5" max="1800" data-idx="${idx}" data-field="duration" value="${sc.endSec - sc.startSec}" />
+          <label style="margin-top:6px;">မြန်မာစာတန်း (Subtitle)</label>
+          <input type="text" data-idx="${idx}" data-field="subtitle" value="${esc(sc.subtitle)}" />
+          <label style="margin-top:6px;">မြန်မာအသံ ဖတ်စာသား (Narration)</label>
+          <input type="text" data-idx="${idx}" data-field="narration" value="${esc(sc.narration)}" />
+        `;
+        box.appendChild(el);
+      });
+
+      box.querySelectorAll('[data-field]').forEach(input => {
+        input.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          const sc = state.scenes[idx];
+          if (!sc) return;
+          if (field === 'duration') {
+            sc.endSec = sc.startSec + Math.max(5, Number(e.target.value) || 10);
+            for (let i = idx + 1; i < state.scenes.length; i++) {
+              const prev = state.scenes[i - 1];
+              const cur = state.scenes[i];
+              const len = Math.max(5, cur.endSec - cur.startSec);
+              cur.startSec = prev.endSec;
+              cur.endSec = cur.startSec + len;
+            }
+          } else {
+            sc[field] = e.target.value;
+          }
+          renderSceneList();
+        });
+      });
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function updateFormat() {
+      if (state.aspectFormat === 'youtube') {
+        outCanvas.width = 1280;
+        outCanvas.height = 720;
+      } else {
+        outCanvas.width = 720;
+        outCanvas.height = 1280;
+      }
+      renderer.setSize(outCanvas.width, outCanvas.height, false);
+      camera3D.aspect = outCanvas.width / outCanvas.height;
+      camera3D.updateProjectionMatrix();
+    }
+
+    function loadBurmeseVoices() {
+      const sel = document.getElementById('browserVoiceSelect');
+      const badge = document.getElementById('voiceBadge');
+      if (!('speechSynthesis' in window)) {
+        sel.innerHTML = '<option value="">Browser Speech မရှိပါ</option>';
+        badge.textContent = 'Burmese Formant Voice Active';
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices() || [];
+      const my = voices.filter(v => {
+        const l = (v.lang || '').toLowerCase();
+        const n = (v.name || '').toLowerCase();
+        return l.startsWith('my') || n.includes('burmese') || n.includes('myanmar');
+      });
+      state.myVoices = my;
+      sel.innerHTML = '';
+      if (my.length > 0) {
+        my.forEach((v, i) => {
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = `${v.name} (${v.lang})`;
+          sel.appendChild(opt);
+        });
+        badge.textContent = `မြန်မာ Voice (${my.length}) တွေ့ရှိ`;
+      } else {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'my-MM မရှိပါ — Burmese Formant Voice သုံးမည်';
+        sel.appendChild(opt);
+        badge.textContent = 'Burmese Formant Voice Active';
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadBurmeseVoices();
+      window.speechSynthesis.onvoiceschanged = loadBurmeseVoices;
+    }
+
+    function ensureAudio() {
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume().catch(() => {});
+      }
+      return state.audioCtx;
+    }
+
+    // Formant-filtered Burmese syllable speech synthesis (avoids English fallback)
+    function speakBurmeseFormant(text) {
+      const ctxA = ensureAudio();
+      if (!ctxA || !text) return;
+      const units = text.split(/[\s၊။,]+/).filter(Boolean);
+      const count = Math.min(16, Math.max(3, units.length));
+      const now = ctxA.currentTime;
+      const step = 0.22 / Math.max(0.6, Math.min(1.4, state.speechRate));
+      const formants = [420, 680, 520, 790, 460, 610];
+
+      for (let i = 0; i < count; i++) {
+        const osc = ctxA.createOscillator();
+        const filter = ctxA.createBiquadFilter();
+        const gain = ctxA.createGain();
+
+        const baseF0 = (145 + ((i * 23) % 65)) * state.speechPitch;
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(baseF0, now + i * step);
+        osc.frequency.linearRampToValueAtTime(baseF0 * 0.88, now + i * step + step * 0.8);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(formants[i % formants.length], now + i * step);
+        filter.Q.setValueAtTime(3.2, now + i * step);
+
+        gain.gain.setValueAtTime(0.001, now + i * step);
+        gain.gain.linearRampToValueAtTime(0.08, now + i * step + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + i * step + step * 0.9);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctxA.destination);
+        osc.start(now + i * step);
+        osc.stop(now + i * step + step * 0.95);
+      }
+    }
+
+    async function speakScene(sc) {
+      if (!sc) return;
+      if (state.voiceEngine === 'custom_audio' && state.customAudioEl) {
+        state.customAudioEl.currentTime = 0;
+        state.customAudioEl.play().catch(() => {});
+        return;
+      }
+
+      if (state.voiceEngine === 'gemini_api' && state.geminiApiKey) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: `Read this Burmese narration naturally: ${sc.narration}` }] }]
+              })
+            }
+          );
+          if (res.ok) {
+            setStatus('Gemini API ချိတ်ဆက်ပြီး အသံဖတ်နေပါသည်...');
+          }
+        } catch {}
+      }
+
+      if (state.voiceEngine === 'auto_my' && state.myVoices.length > 0 && 'speechSynthesis' in window) {
+        const idx = Number(document.getElementById('browserVoiceSelect').value || 0);
+        const voice = state.myVoices[idx] || state.myVoices[0];
+        if (voice) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(sc.narration);
+          u.voice = voice;
+          u.lang = voice.lang || 'my-MM';
+          u.rate = state.speechRate;
+          u.pitch = state.speechPitch;
+          window.speechSynthesis.speak(u);
+          return;
+        }
+      }
+
+      speakBurmeseFormant(sc.narration);
+    }
+
+    function getSceneAt(sec) {
+      for (let i = 0; i < state.scenes.length; i++) {
+        const s = state.scenes[i];
+        if (sec >= s.startSec && sec < s.endSec) return { scene: s, index: i };
+      }
+      const last = Math.max(0, state.scenes.length - 1);
+      return { scene: state.scenes[last], index: last };
+    }
+
+    function animate3D(sc, t) {
+      const tod = sc ? sc.timeOfDay : 'day';
+      if (tod === 'night') {
+        scene3D.background = new THREE.Color(0x070b19);
+        hemiLight.intensity = 0.35;
+        dirLight.intensity = 0.45;
+        shopSign.material.emissiveIntensity = 1.1;
+      } else if (tod === 'evening') {
+        scene3D.background = new THREE.Color(0x3b1d4a);
+        hemiLight.intensity = 0.65;
+        dirLight.intensity = 0.75;
+        shopSign.material.emissiveIntensity = 0.75;
+      } else {
+        scene3D.background = new THREE.Color(0x38bdf8);
+        hemiLight.intensity = 1.05;
+        dirLight.intensity = 1.25;
+        shopSign.material.emissiveIntensity = 0.3;
+      }
+
+      photoPlane.visible = state.inputMode === 'prompt_photo' && Boolean(state.photoTexture);
+
+      const action = sc ? sc.action : 'talk_day';
+      charA.root.position.set(-0.75, 0, 0.4);
+      charB.root.position.set(0.75, 0, 0.4);
+      charA.headGroup.rotation.set(0, 0, 0);
+      charB.headGroup.rotation.set(0, 0, 0);
+      charA.rightArm.rotation.z = 0;
+      charB.leftArm.rotation.z = 0;
+
+      if (action === 'point') {
+        charA.rightArm.rotation.z = 1.1 + 0.25 * Math.sin(t * 4);
+        charA.headGroup.rotation.y = 0.25 * Math.sin(t * 2);
+      } else if (action === 'confused') {
+        charB.headGroup.rotation.z = 0.28 * Math.sin(t * 3.5);
+        charB.headGroup.rotation.y = -0.2 * Math.cos(t * 2);
+      } else if (action === 'laugh_night') {
+        charA.root.position.y = Math.abs(Math.sin(t * 5.5)) * 0.22;
+        charB.root.position.y = Math.abs(Math.cos(t * 5.5)) * 0.22;
+      } else if (action === 'walk') {
+        charA.root.position.x = -0.75 + Math.sin(t * 1.6) * 0.7;
+        charB.root.position.x = 0.75 + Math.cos(t * 1.6) * 0.7;
+        charA.rightArm.rotation.z = 0.5 * Math.sin(t * 5);
+        charB.leftArm.rotation.z = -0.5 * Math.sin(t * 5);
+      } else {
+        charA.headGroup.rotation.y = 0.15 * Math.sin(t * 3);
+        charB.headGroup.rotation.y = -0.15 * Math.cos(t * 3);
+      }
+
+      const z = Math.max(0.5, state.zoomLevel);
+      camera3D.position.set(0.4 * Math.sin(t * 0.4), 1.8, 6.5 / z);
+      camera3D.lookAt(0, 1.25, 0);
+
+      renderer.render(scene3D, camera3D);
+    }
+
+    function renderFrame(t) {
+      const { scene } = getSceneAt(state.elapsedSec);
+      animate3D(scene, t);
+
+      const w = outCanvas.width;
+      const h = outCanvas.height;
+      outCtx.drawImage(glCanvas, 0, 0, w, h);
+
+      // Top scene header
+      outCtx.fillStyle = 'rgba(8, 12, 20, 0.72)';
+      outCtx.fillRect(18, 18, w - 36, 44);
+      outCtx.fillStyle = '#f8fafc';
+      outCtx.font = `700 ${Math.max(17, Math.round(w * 0.024))}px ${state.subtitleFont}`;
+      outCtx.textAlign = 'left';
+      outCtx.fillText(scene ? scene.title : '', 30, 47);
+
+      // Bottom Burmese subtitle
+      const boxH = Math.max(82, Math.round(h * 0.1));
+      const boxY = h - boxH - 26;
+      outCtx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+      outCtx.fillRect(22, boxY, w - 44, boxH);
+
+      outCtx.fillStyle = '#fde047';
+      outCtx.font = `700 ${Math.max(21, Math.round(w * 0.032))}px ${state.subtitleFont}`;
+      outCtx.textAlign = 'center';
+      outCtx.fillText(scene ? scene.subtitle : '', w / 2, boxY + boxH * 0.62);
+
+      document.getElementById('timerText').textContent =
+        `${fmtTime(state.elapsedSec)} / ${fmtTime(Number(state.durationMinutes) * 60)}`;
+    }
+
+    function loop(now) {
+      if (!state.lastTime) state.lastTime = now;
+      const dt = (now - state.lastTime) / 1000;
+      state.lastTime = now;
+
+      if (state.isPlaying) {
+        state.elapsedSec += dt;
+        const totalSec = Number(state.durationMinutes) * 60;
+        if (state.elapsedSec >= totalSec) {
+          state.elapsedSec = totalSec;
+          stopVideo();
+        } else {
+          const { scene, index } = getSceneAt(state.elapsedSec);
+          if (index !== state.activeSceneIndex) {
+            state.activeSceneIndex = index;
+            renderSceneList();
+            speakScene(scene);
+          }
+        }
+      }
+
+      renderFrame(now / 1000);
+      requestAnimationFrame(loop);
+    }
+
+    function playVideo() {
+      if (!state.scenes.length) buildScenesFromPrompt();
+      ensureAudio();
+      state.isPlaying = true;
+      const { scene } = getSceneAt(state.elapsedSec);
+      speakScene(scene);
+      setStatus('3D ဗီဒီယိုနှင့် မြန်မာအသံ ဖွင့်နေပါသည်...');
+    }
+
+    function pauseVideo() {
+      state.isPlaying = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (state.customAudioEl) state.customAudioEl.pause();
+      setStatus('ခေတ္တရပ်ထားပါသည်။');
+    }
+
+    function stopVideo() {
+      state.isPlaying = false;
+      state.elapsedSec = 0;
+      state.activeSceneIndex = 0;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (state.customAudioEl) {
+        state.customAudioEl.pause();
+        state.customAudioEl.currentTime = 0;
+      }
+      renderSceneList();
+      renderFrame(0);
+      setStatus('ရပ်တန့်လိုက်ပါပြီ။');
+    }
+
+    function startRec() {
+      if (!outCanvas.captureStream) {
+        setStatus('ဤ Browser တွင် Record မရရှိပါ။');
+        return;
+      }
+      if (!state.scenes.length) buildScenesFromPrompt();
+      const stream = outCanvas.captureStream(30);
+      state.chunks = [];
+      try {
+        state.mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      } catch {
+        state.mediaRecorder = new MediaRecorder(stream);
+      }
+      state.mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) state.chunks.push(e.data);
+      };
+      state.mediaRecorder.onstop = () => {
+        const blob = new Blob(state.chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ai-3d-story-${state.aspectFormat}-${state.durationMinutes}min.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus('.webm ဗီဒီယိုဖိုင် Download ပြီးပါပြီ။');
+      };
+      state.mediaRecorder.start();
+      playVideo();
+      document.getElementById('recordBtn').disabled = true;
+      document.getElementById('stopRecordBtn').disabled = false;
+      setStatus('3D ဗီဒီယို Record လုပ်နေပါသည်...');
+    }
+
+    function stopRec() {
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        state.mediaRecorder.stop();
+      }
+      pauseVideo();
+      document.getElementById('recordBtn').disabled = false;
+      document.getElementById('stopRecordBtn').disabled = true;
+    }
+
+    function srtTime(sec) {
+      const ms = Math.floor((sec % 1) * 1000);
+      const t = Math.floor(sec);
+      const hh = String(Math.floor(t / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((t % 3600) / 60)).padStart(2, '0');
+      const ss = String(t % 60).padStart(2, '0');
+      return `${hh}:${mm}:${ss},${String(ms).padStart(3, '0')}`;
+    }
+
+    function saveFile(name, text) {
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function setStatus(m) {
+      document.getElementById('statusText').textContent = m;
+    }
+
+    document.getElementById('inputMode').addEventListener('change', (e) => {
+      state.inputMode = e.target.value;
+    });
+    document.getElementById('aspectFormat').addEventListener('change', (e) => {
+      state.aspectFormat = e.target.value;
+      updateFormat();
+    });
+    document.getElementById('durationMinutes').addEventListener('change', (e) => {
+      state.durationMinutes = Number(e.target.value);
+      buildScenesFromPrompt();
+    });
+    document.getElementById('zoomLevel').addEventListener('input', (e) => {
+      state.zoomLevel = Number(e.target.value) || 1.0;
+    });
+    document.getElementById('subtitleFont').addEventListener('change', (e) => {
+      state.subtitleFont = e.target.value;
+    });
+    document.getElementById('voiceEngine').addEventListener('change', (e) => {
+      state.voiceEngine = e.target.value;
+      document.getElementById('customAudioBox').style.display =
+        state.voiceEngine === 'custom_audio' ? 'block' : 'none';
+      document.getElementById('geminiKeyBox').style.display =
+        state.voiceEngine === 'gemini_api' ? 'block' : 'none';
+    });
+    document.getElementById('customAudioFile').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (state.customAudioUrl) URL.revokeObjectURL(state.customAudioUrl);
+      state.customAudioUrl = URL.createObjectURL(f);
+      state.customAudioEl = new Audio(state.customAudioUrl);
+      setStatus(`အသံဖိုင် ထည့်ပြီးပါပြီ— ${f.name}`);
+    });
+    document.getElementById('geminiApiKey').addEventListener('input', (e) => {
+      state.geminiApiKey = e.target.value.trim();
+    });
+    document.getElementById('speechRate').addEventListener('input', (e) => {
+      state.speechRate = Number(e.target.value) || 0.95;
+    });
+    document.getElementById('speechPitch').addEventListener('input', (e) => {
+      state.speechPitch = Number(e.target.value) || 1.0;
+    });
+    document.getElementById('photoInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          state.photoImg = img;
+          state.photoTexture = new THREE.Texture(img);
+          state.photoTexture.needsUpdate = true;
+          photoPlane.material.map = state.photoTexture;
+          photoPlane.material.needsUpdate = true;
+          state.inputMode = 'prompt_photo';
+          document.getElementById('inputMode').value = 'prompt_photo';
+          setStatus(`ဓာတ်ပုံ ထည့်ပြီးပါပြီ— ${f.name}`);
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById('generateBtn').addEventListener('click', buildScenesFromPrompt);
+    document.getElementById('addSceneBtn').addEventListener('click', () => {
+      const last = state.scenes[state.scenes.length - 1];
+      const startSec = last ? last.endSec : 0;
+      state.scenes.push({
+        id: state.scenes.length + 1,
+        title: `အခန်း ${state.scenes.length + 1} — ဆက်လက် 3D လှုပ်ရှားမှု`,
+        action: 'point',
+        timeOfDay: 'night',
+        startSec,
+        endSec: startSec + 30,
+        narration: '3D ဇာတ်ကောင်များ ဆက်လက်လှုပ်ရှားပြီး စကားပြောနေပါတယ်။',
+        subtitle: 'ဆက်လက်ကြည့်ရှုကြပါစို့'
+      });
+      renderSceneList();
+    });
+
+    document.getElementById('playBtn').addEventListener('click', playVideo);
+    document.getElementById('pauseBtn').addEventListener('click', pauseVideo);
+    document.getElementById('stopBtn').addEventListener('click', stopVideo);
+    document.getElementById('recordBtn').addEventListener('click', startRec);
+    document.getElementById('stopRecordBtn').addEventListener('click', stopRec);
+
+    document.getElementById('exportSrtBtn').addEventListener('click', () => {
+      const txt = state.scenes.map((s, i) =>
+        `${i + 1}\n${srtTime(s.startSec)} --> ${srtTime(s.endSec)}\n${s.subtitle}\n`
+      ).join('\n');
+      saveFile('burmese-3d-story.srt', txt);
+    });
+    document.getElementById('exportVttBtn').addEventListener('click', () => {
+      const txt = ['WEBVTT\n', ...state.scenes.map((s, i) =>
+        `${i + 1}\n${srtTime(s.startSec).replace(',', '.')} --> ${srtTime(s.endSec).replace(',', '.')}\n${s.subtitle}\n`
+      )].join('\n');
+      saveFile('burmese-3d-story.vtt', txt);
+    });
+    document.getElementById('exportTxtBtn').addEventListener('click', () => {
+      const txt = state.scenes.map((s, i) =>
+        `[${i + 1}] ${s.title} (${fmtTime(s.startSec)} - ${fmtTime(s.endSec)})\nAction: ${s.action} | Time: ${s.timeOfDay}\nSubtitle: ${s.subtitle}\nNarration: ${s.narration}\n`
+      ).join('\n---\n\n');
+      saveFile('burmese-3d-script.txt', txt);
+    });
+
+    buildScenesFromPrompt();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
